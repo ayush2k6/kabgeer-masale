@@ -1,5 +1,27 @@
 # Kabgeer Ji — Changelog
 
+## 2026-12-26 (Part 6.43: Supabase Keep-Alive & Health-Check Workflow Hardening)
+
+### 1. Incident Diagnosed
+- Project `cfvopnzcqbtqcupdomto` went unreachable (`NXDOMAIN`) between **2026-12-16 15:14 UTC** and **2026-12-19 09:44 UTC** despite `.github/workflows/supabase-keepalive.yml` succeeding 30 consecutive times (every 1.0–3.4 days).
+- After manual restoration by the owner on 2026-12-26, verified live recovery across DNS, GoTrue Auth health (`200`), public `products` REST reads (`200`, returning rows), RLS isolation on `orders`/`profiles`/`admin_security_logs` (`200 []`), and Edge Function JWT enforcement (`401` on unauth POST).
+
+### 2. Changes Made (`.github/workflows/supabase-keepalive.yml`)
+- Synced local branches (`v1-release`, `main`, `master`) cleanly with `origin/master` (`1748794`) first to preserve the 2026-11-28 commits (`1ed1e4f`, `1748794`).
+- Increased schedule from every 3 days (`0 4 */3 * *`) to **twice daily** (`0 4,16 * * *`) with `concurrency` and `timeout-minutes: 5`.
+- Added least-privilege `permissions: contents: read`.
+- Removed non-JWT `Authorization: Bearer` header usage with `sb_publishable_...` key (now sends `apikey:` only per Supabase guidance).
+- Added a dedicated **Auth Health check** (`/auth/v1/health`) alongside the **Postgres REST check** (`/rest/v1/products?select=id&limit=1`).
+- Added `--max-time 20`, `--retry 2`, `--retry-delay 5`, `--retry-all-errors`, `--show-error`, curl exit code capture, and full public response body logging (removed `-o /dev/null`).
+- Verified the `products` REST payload actually contains `"id"` rows so an empty `200 []` fails loudly instead of silently passing.
+- Supported optional GitHub repository variables (`vars.SUPABASE_URL`, `vars.SUPABASE_PUBLISHABLE_KEY`) with existing public defaults.
+
+### 3. Tests & Notes
+- Verified workflow YAML syntax and executed both embedded bash steps verbatim against live Supabase (`EXIT: 0`, Auth `200`, Products `200 [{"id":"chole"}]`).
+- Verified production build (`npm run build`) and local remediation tests after syncing with `1748794`.
+- Pushed across `v1-release`, `main`, and `master` to both `origin` and `tanmay`.
+- Remaining operational note: Automated pings remain best-effort on Supabase's free tier; pairing with an external uptime monitor (independent of GitHub's 60-day schedule disable rule) or upgrading to Supabase Pro is recommended for guaranteed uptime.
+
 ## 2026-11-28 (Remove Build Your Bundle Page)
 
 ### Task

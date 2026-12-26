@@ -1,6 +1,6 @@
 # Kabgeer Ji — Project Status Dashboard
 
-Last Updated: 2026-11-17
+Last Updated: 2026-12-26
 Current Branch: v1-release (Synced & Pushed across main, master & v1-release to origin & tanmay)
 
 ---
@@ -12,6 +12,7 @@ Current Branch: v1-release (Synced & Pushed across main, master & v1-release to 
 
 | Part | Module | Status |
 |---|---|---|
+| Part 6.43 | Supabase Keep-Alive & Health-Check Workflow Hardening | ✅ COMPLETE, SYNCED & PUSHED |
 | Part 6.42 | Personalized Order Success Experience, Order Token Personalization & Live WhatsApp Updates | ✅ COMPLETE, DEPLOYED & VERIFIED |
 | Part 6.41 | Enterprise Performance Optimization (WebP Asset Conversion, Route Code-Splitting & Vendor Chunk Partitioning) | ✅ COMPLETE & VERIFIED |
 | Part 6.40 | Admin Security Audit Logging & A4/Thermal Label Brand Standardization ("KABGEER") | ✅ COMPLETE & LOCALLY COMMITTED |
@@ -83,25 +84,18 @@ Current Branch: v1-release (Synced & Pushed across main, master & v1-release to 
 
 ## 2. Current Active Part
 
-* **Part Number**: Part 6.42
-* **Part Name**: Personalized Order Success Experience, Order Token Personalization & Live WhatsApp Updates
-* **Current Status**: ✅ 100% COMPLETE, DEPLOYED & VERIFIED
+* **Part Number**: Part 6.43
+* **Part Name**: Supabase Keep-Alive & Health-Check Workflow Hardening
+* **Current Status**: ✅ 100% COMPLETE, SYNCED & PUSHED
 * **Completed Components**:
-  - `src/pages/OrderSuccessPage.jsx`:
-    * Personal first-name extraction logic from `customer_name` / `customerName` / `shipping_address.name` with fallback to `Valued Patron`.
-    * Personalized Serif main hero heading: `"Thank you for your order, [First Name]!"`.
-    * Personalized status pill: `"ORDER CONFIRMED FOR [FIRST NAME]"`.
-    * Personalized Order ID Token cell: `"ORDER ID • [FIRST NAME]"` with 1-click copy for `displayOrderId`.
-    * Added 3-step visual fulfillment progress stepper (*Order Confirmed ─── Hand-Packing in Lucknow ─── Trackon Express Dispatch*).
-    * Added 1-click WhatsApp Live Updates button pre-filled with order ID and patron name.
-  - `src/pages/OrderSuccessPage.css`:
-    * Styled `.order-progress-stepper` with animated active pulse and status badges.
-    * Styled `.btn-order-whatsapp` with luxury emerald gradient and mobile responsiveness.
-    * Print media styling updated to isolate printable receipts from web CTAs and stepper.
-  - Production build clean in 3.05s, 0 bundle warnings.
-  - Regression test suite `security-tests/test-byb-email-confirmation.mjs` (100% PASS).
-  - All local remediations, XSS tests, and pricing mathematical checks (100% PASS).
-* **Production Build Verified**: YES (Clean Vite production build in 3.05s, 0 errors).
+  - Synced cleanly with `origin/master` (`1748794`) before committing to preserve both 2026-11-28 commits (`1ed1e4f`, `1748794`).
+  - Restored Supabase backend `cfvopnzcqbtqcupdomto` verified live: DNS resolves (`Status 0`), GoTrue Auth `/auth/v1/health` returns `200`, `products` REST query returns real row data (`200`), RLS on `orders`/`profiles`/`admin_security_logs` blocks anon reads (`200 []`), `admin-manage-orders` enforces JWT (`401`).
+  - `.github/workflows/supabase-keepalive.yml`:
+    * Upgraded schedule from every 3 days to twice daily (`0 4,16 * * *`), added least-privilege `permissions`, `concurrency`, `timeout-minutes: 5`, curl retries/timeouts, error & body logging, and non-empty `"id"` row assertion.
+    * Dropped invalid `Authorization: Bearer` header with `sb_publishable_...` key (now sends `apikey:` only).
+    * Added Auth health check (`/auth/v1/health`) in addition to Postgres REST query (`/rest/v1/products?select=id&limit=1`).
+* **Remaining Note**:
+  - Automated pings remain best-effort on Supabase's free tier; recommend adding an external uptime monitor for instant down alerts (independent of GitHub's 60-day schedule disable rule) or upgrading to Supabase Pro for guaranteed always-on availability.
 
 ---
 
